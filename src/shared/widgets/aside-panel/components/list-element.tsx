@@ -1,4 +1,3 @@
-"use client";
 import {
   LayoutGrid,
   Table,
@@ -9,7 +8,7 @@ import {
   CircleHelp,
   type LucideIcon,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router-dom";
 
 export interface IListItemProps {
   title: string;
@@ -28,12 +27,12 @@ const iconMap: Record<string, LucideIcon> = {
 };
 
 export function ListElement({ title, iconName, path }: IListItemProps) {
-  const router = useRouter();
+  const navigate = useNavigate();
   const IconComponent = iconMap[iconName];
 
   return (
     <div
-      onClick={() => router.push(path)}
+      onClick={() => navigate(path)}
       tabIndex={0}
       className="flex items-center py-[8px] px-[10px] gap-[10px] w-full h-[40px] focus-within:bg-[rgba(157,130,253,1)] focus-within:border-r-[2px] focus-within:border-r-[rgba(157,130,253,1)] cursor-pointer hover:bg-[rgba(157,130,253,0.1)] transition-colors text-[rgba(45,30,99,1)]"
     >

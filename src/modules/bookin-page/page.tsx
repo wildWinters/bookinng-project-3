@@ -1,34 +1,30 @@
 "use client";
-import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Button } from "@/shared/shad-cn/button";
 import BookingForm from "./booking-form/components/booking-form";
-import { useBookingStore } from "./store/use-booking-store";
+import { useBookingsPage } from "./hook/use-booking-page";
 
 export default function BookingsPage() {
   const { roomId } = useParams<{ roomId: string }>();
-  
+
   if (!roomId) {
     return <div>Invalid room ID</div>;
   }
-  const { bookings, loadBookings, removeBooking, loading } = useBookingStore();
-  const [editingBooking, setEditingBooking] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState(false);
 
-  useEffect(() => {
-    loadBookings(roomId);
-  }, [roomId]);
+  const {
+    bookings,
+    loading,
+    editingBooking,
+    showForm,
+    handleAddClick,
+    handleEditClick,
+    handleCloseForm,
+    removeBooking,
+  } = useBookingsPage(roomId);
 
   return (
     <div className="max-w-3xl mx-auto p-6 space-y-6">
-      <Button
-        onClick={() => {
-          setShowForm(true);
-          setEditingBooking(null);
-        }}
-      >
-        Додати бронювання
-      </Button>
+      <Button onClick={handleAddClick}>Додати бронювання</Button>
 
       {showForm && (
         <BookingForm
@@ -39,7 +35,7 @@ export default function BookingsPage() {
               ? bookings.find((b) => b.id === editingBooking)
               : undefined
           }
-          onClose={() => setShowForm(false)}
+          onClose={handleCloseForm}
         />
       )}
 
@@ -60,13 +56,7 @@ export default function BookingsPage() {
               </p>
             </div>
             <div className="space-x-2">
-              <Button
-                size="sm"
-                onClick={() => {
-                  setEditingBooking(b.id);
-                  setShowForm(true);
-                }}
-              >
+              <Button size="sm" onClick={() => handleEditClick(b.id)}>
                 Редагувати
               </Button>
               <Button

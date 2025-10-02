@@ -10,12 +10,13 @@ import {
   type User,
 } from "firebase/auth";
 import { loginSchema, type LoginFormValues } from "../schema/login-schema";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 export function useLogin() {
   const { setToken, setUser } = useAuthStore();
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const {
     register,
@@ -31,7 +32,13 @@ export function useLogin() {
       if (user && user.emailVerified) {
         const token = await user.getIdToken();
         setToken(token);
-        setUser({ uid: user.uid, email: user.email, name: user.displayName });
+        setUser({ 
+          uid: user.uid, 
+          email: user.email || '', 
+          name: user.displayName || '',
+          role: 'user',
+          rooms: []
+        });
       } else {
         setToken(null);
         setUser(null);
@@ -43,27 +50,40 @@ export function useLogin() {
   const onSubmit = async (values: LoginFormValues) => {
     setLoading(true);
     try {
+
       const userCredential = await signInWithEmailAndPassword(
         auth,
         values.email,
         values.password
       );
-      const user: User = userCredential.user;
+      const user = userCredential.user;
 
-  
+
       if (!user.emailVerified) {
         await sendEmailVerification(user, {
-          url: import.meta.env.VITE_MEETING_ROOM,
+          url: `${window.location.origin}/meeting-rooms`,
         });
+        console.log('Будь ласка, підтвердіть свій email. Ми надіслали вам листа з підтвердженням.');
         setLoading(false);
         return;
       }
 
+
       const token = await user.getIdToken();
       setToken(token);
-      setUser({ uid: user.uid, email: user.email, name: user.displayName });
+      
 
-      navigate("/me/books");
+      setUser({ 
+        uid: user.uid, 
+        email: user.email || '', 
+        name: user.displayName || '',
+        role: 'user',
+        rooms: []
+      });
+
+
+      const from = (location.state as { from?: Location })?.from?.pathname || '/meeting-rooms';
+      navigate(from, { replace: true });
     } catch (error) {
       console.error(error);
     } finally {

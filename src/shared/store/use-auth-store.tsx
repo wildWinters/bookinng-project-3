@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { User, UserRole, RoomAccess } from "@/shared/types/user.types";
+import type { User, UserRole } from "@/shared/types/user.types";
 
 interface AuthState {
   token: string | null;
@@ -10,7 +10,9 @@ interface AuthState {
   hasRoomAccess: (roomId: string, requiredRole?: UserRole) => boolean;
   addRoomAccess: (roomId: string, role: UserRole) => void;
   removeRoomAccess: (roomId: string) => void;
+  loadUser: () => Promise<void>;
 }
+
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   token: null,
@@ -18,6 +20,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   setToken: (token) => set({ token }),
   setUser: (user) => set({ user }),
   logout: () => set({ token: null, user: null }),
+  loadUser: async () => {
+    const { token } = get();
+    if (!token) return;
+    
+    try {
+      // Тут можна додати запит до API для отримання даних користувача
+      // Наприклад:
+      // const userData = await api.getUserProfile();
+      // set({ user: userData });
+    } catch (error) {
+      console.error('Помилка при завантаженні даних користувача:', error);
+    }
+  },
   hasRoomAccess: (roomId, requiredRole = 'user') => {
     const { user } = get();
     if (!user) return false;
@@ -35,7 +50,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     const existingAccess = user.rooms?.find(r => r.roomId === roomId);
     if (existingAccess) {
-      // Update existing access
+
       set({
         user: {
           ...user,
@@ -45,7 +60,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
       });
     } else {
-      // Add new access
+
       set({
         user: {
           ...user,

@@ -1,3 +1,5 @@
+
+
 export interface IDescriptionPropgressProps {
   progress: number;
   generalCount: number;

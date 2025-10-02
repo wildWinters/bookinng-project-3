@@ -13,6 +13,7 @@ export interface Room {
   id: string;
   name: string;
   description: string;
+  capacity: number;
   createdAt?: unknown;
 }
 
@@ -25,25 +26,36 @@ export const fetchRooms = async (): Promise<Room[]> => {
 };
 
 
-export const createRoom = async (
-  name: string,
-  description: string
-): Promise<Room> => {
+interface CreateRoomData {
+  name: string;
+  description: string;
+  capacity: number;
+}
+
+export const createRoom = async ({
+  name,
+  description,
+  capacity,
+}: CreateRoomData): Promise<Room> => {
   const docRef = await addDoc(roomsCol, {
     name,
     description,
+    capacity,
     createdAt: serverTimestamp(),
   });
-  return { id: docRef.id, name, description };
+  return { id: docRef.id, name, description, capacity };
 };
 
 
-export const updateRoom = async (
-  id: string,
-  data: { name?: string; description?: string }
-) => {
+interface UpdateRoomData {
+  name?: string;
+  description?: string;
+  capacity?: number;
+}
+
+export const updateRoom = async (id: string, data: UpdateRoomData) => {
   const roomRef = doc(db, "meetingRooms", id);
-  await updateDoc(roomRef, data);
+  await updateDoc(roomRef, { ...data });
 };
 
   
